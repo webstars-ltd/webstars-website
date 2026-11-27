@@ -64,8 +64,10 @@ const footerQuote: FooterQuoteItem | null =
 
     <script type="text/javascript" is:inline>
       function removeTextNode () {
-        console.log("Checking for rogue script text...");
+        //console.log("Checking for rogue script text...");
         
+        let rogueScriptFound = false;
+
         // 1. Define the unique part of the script string to look for
         const badStringStart = "name: 'marketing'";
 
@@ -82,14 +84,44 @@ const footerQuote: FooterQuoteItem | null =
               // 5. If it matches, remove the text node from the DOM
               targetNode.removeChild(node);
               console.log("Rogue script text removed.");
+              rogueScriptFound = true;
               // Assuming there's only one, you can exit the loop
+              // stop the interval since we've found and removed the rogue text
+              clearInterval(removeTextInterval);
               break; 
           }
         }
+        if (!rogueScriptFound) {
+          //console.log("No rogue script text found.");
+          //setTimeout(removeTextNode, 1000); // Retry after a short delay in case the rogue text appears later
+        }
       }
 
+      let removeTextInterval = setInterval(removeTextNode,40 );
+
+      // change the interval to check every seconds after 5 seconds
+      setTimeout(() => {
+        clearInterval(removeTextInterval);
+        removeTextInterval = setInterval(removeTextNode, 500);
+        //console.log("Interval changed to check every 0.5 second.");
+      }, 5000);
+
+      // add listner to the route change and change the interval accordingly
+      window.addEventListener('astro:route-change', () => {
+        clearInterval(removeTextInterval);
+        removeTextInterval = setInterval(removeTextNode, 40);
+        //console.log("Interval changed to check every 0.04 second after route change.");
+        setTimeout(() => {
+          clearInterval(removeTextInterval);
+          removeTextInterval = setInterval(removeTextNode, 500);
+          //console.log("Interval changed to check every 0.5 second after route change.");
+        }, 5000);
+      });
+
+
+
       document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(removeTextNode, 1000); // Delay to ensure the DOM is fully loaded
+        //setTimeout(removeTextNode, 1000); // Delay to ensure the DOM is fully loaded
       });
     </script>
   </body>
